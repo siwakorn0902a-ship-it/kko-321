@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สุขสันต์วันเกิด 🎂</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pastel:   #FFD6E7;
+      --rose:     #F4A4C0;
+      --deep:     #D9648B;
+      --blush:    #FFF0F5;
+      --petal:    #FFB6D0;
+      --text:     #7a3a52;
+      --white:    #fffafc;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe0ef 0%, #ffd6e7 40%, #ffc2d8 100%);
+      font-family: 'Sarabun', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ===== FLOATING PETALS (background decoration) ===== */
+    .petals-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .petal {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0.35;
+      animation: floatPetal linear infinite;
+    }
+    @keyframes floatPetal {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.35; }
+      90%  { opacity: 0.35; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== SCENE WRAPPER ===== */
+    .scene {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ===== HINT TEXT ===== */
+    .hint {
+      color: var(--deep);
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 20px;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+      text-align: center;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50%       { opacity: 1; }
+    }
+    .hint.hidden { opacity: 0; pointer-events: none; }
+
+    /* ===== ENVELOPE ===== */
+    .envelope-wrap {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 32px rgba(217,100,139,0.28));
+      transition: transform 0.2s ease;
+    }
+    .envelope-wrap:hover { transform: scale(1.03); }
+    .envelope-wrap.opened { cursor: default; transform: scale(1); }
+
+    /* Envelope body */
+    .env-body {
+      position: absolute;
+      bottom: 0;
+      width: 320px;
+      height: 190px;
+      background: linear-gradient(160deg, #ffe0ef 0%, #ffc2d8 100%);
+      border-radius: 6px 6px 12px 12px;
+      overflow: hidden;
+    }
+    /* Left & right triangles on env body */
+    .env-body::before,
+    .env-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+    }
+
+    /* Envelope inner (lighter shade for depth) */
+    .env-inner {
+      position: absolute;
+      bottom: 0;
+      width: 320px;
+      height: 190px;
+      border-radius: 6px 6px 12px 12px;
+      overflow: hidden;
+    }
+    .env-inner::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 160px 110px 0;
+      border-color: transparent #f9b8cf transparent transparent;
+    }
+    .env-inner::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 110px 160px 0 0;
+      border-color: #f9b8cf transparent transparent transparent;
+    }
+
+    /* Bottom triangle */
+    .env-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 0 110px 160px;
+      border-color: transparent transparent #f0a0be transparent;
+      z-index: 2;
+    }
+    .env-bottom-r {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 110px 0 0 160px;
+      border-color: transparent transparent transparent #f0a0be;
+      z-index: 2;
+    }
+
+    /* Envelope flap */
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 320px;
+      height: 130px;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      z-index: 10;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* Flap triangle shape */
+    .env-flap::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 130px 160px 0 160px;
+      border-color: #f4a4c0 transparent transparent transparent;
+    }
+    /* Flower on flap */
+    .env-flap .flap-flower {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.8rem;
+      z-index: 11;
+      pointer-events: none;
+    }
+    /* Open state: fold back */
+    .envelope-wrap.opened .env-flap {
+      transform: rotateX(-180deg);
+    }
+
+    /* Flower decorations on envelope */
+    .env-deco {
+      position: absolute;
+      font-size: 1.2rem;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ===== CARD sliding up ===== */
+    .card {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(0px);
+      width: 280px;
+      background: var(--white);
+      border-radius: 18px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 8px 32px rgba(217,100,139,0.18);
+      z-index: 6;
+      text-align: center;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.4s,
+                  box-shadow 0.9s ease 0.4s;
+      pointer-events: none;
+      border: 2px solid var(--pastel);
+    }
+    /* When opened, slide card UP above the envelope */
+    .envelope-wrap.opened .card {
+      transform: translateX(-50%) translateY(-310px);
+      box-shadow: 0 24px 60px rgba(217,100,139,0.28);
+      pointer-events: auto;
+    }
+
+    /* Card heading */
+    .card-heading {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--deep);
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    /* ===== PHOTO FRAME ===== */
+    .photo-wrap {
+      margin: 0 auto 16px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--deep));
+      padding: 4px;
+      box-shadow: 0 4px 18px rgba(217,100,139,0.35);
+    }
+    .photo-wrap .photo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--blush);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* =====================================================
+       👇 REPLACE "YOUR_PHOTO.jpg" with your image filename
+       or paste a full URL to your friend's photo here.
+       ===================================================== */
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 50%;
+      display: block;
+    }
+    /* Placeholder icon shown when no real image is linked */
+    .photo-placeholder {
+      font-size: 3rem;
+      color: var(--rose);
+    }
+
+    /* Card message */
+    .card-msg {
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.85;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    /* Card ribbon at bottom */
+    .card-ribbon {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      font-size: 1.1rem;
+    }
+
+    /* ===== CONFETTI burst (appears on open) ===== */
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .conf {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiFall 1.8s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(80vh) rotate(720deg) scale(0.4); opacity: 0; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 380px) {
+      .envelope-wrap { width: 290px; height: 200px; }
+      .env-body, .env-inner, .env-flap { width: 290px; }
+      .env-flap::before { border-width: 130px 145px 0 145px; }
+      .env-inner::before { border-width: 0 145px 110px 0; }
+      .env-inner::after  { border-width: 110px 145px 0 0; }
+      .env-bottom   { border-width: 0 0 110px 145px; }
+      .env-bottom-r { border-width: 110px 0 0 145px; }
+      .card { width: 260px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating petal background -->
+  <div class="petals-bg" id="petals"></div>
+
+  <!-- Confetti container -->
+  <div class="confetti-container" id="confetti"></div>
+
+  <div class="scene">
+    <!-- Hint text -->
+    <p class="hint" id="hint">✨ แตะที่ซอง เพื่อเปิดอ่านสาร ✨</p>
+
+    <!-- Envelope -->
+    <div class="envelope-wrap" id="envelope" onclick="openEnvelope()">
+
+      <!-- Letter card (hidden inside initially) -->
+      <div class="card" id="card">
+
+        <!-- 🎂 Heading -->
+        <div class="card-heading">สุขสันต์วันเกิดศรีจันทร์ 🎂</div>
+
+        <!-- 📸 Photo frame -->
+        <div class="photo-wrap">
+          <div class="photo-inner">
+            <!--
+              ════════════════════════════════════════════════════
+              🖼️  TO ADD YOUR FRIEND'S PHOTO:
+              Replace  src="YOUR_PHOTO.jpg"  below with either:
+                • A relative path:  src="friend.jpg"
+                • A web URL:        src="https://..."
+              ════════════════════════════════════════════════════
+            -->
+            <img src="YOUR_PHOTO.jpg"
+                 alt="ศรีจันทร์"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-placeholder" style="display:none;">🌸</div>
+          </div>
+        </div>
+
+        <!-- 💌 Birthday message -->
+        <p class="card-msg">
+          สุขสันต์วันเกิดนะแก้ม<br>
+          ปีนี้ก็โตขึ้นอีกแล้ว<br>
+          ขอให้สุขล้นๆ ชีวิตพบเจอแต่ความสุข<br>
+          สุขภาพดี แข็งแรงนะ 🌷
+        </p>
+
+        <!-- Decorative ribbon -->
+        <div class="card-ribbon">🎀 🌸 🎂 🌸 🎀</div>
+      </div>
+
+      <!-- Envelope pieces -->
+      <div class="env-body">
+        <span class="env-deco" style="bottom:16px;left:20px;">🌸</span>
+        <span class="env-deco" style="bottom:16px;right:20px;">🌷</span>
+      </div>
+      <div class="env-inner"></div>
+      <div class="env-bottom"></div>
+      <div class="env-bottom-r"></div>
+
+      <!-- Flap -->
+      <div class="env-flap">
+        <span class="flap-flower">💐</span>
+      </div>
+
+    </div><!-- /envelope-wrap -->
+  </div><!-- /scene -->
+
+  <script>
+    /* ──────────────────────────────────────────
+       Floating petals background
+    ────────────────────────────────────────── */
+    const EMOJIS = ['🌸','🌷','💮','🌺','✿','❀','🌹'];
+    const petalsBg = document.getElementById('petals');
+
+    function spawnPetal() {
+      const el = document.createElement('span');
+      el.className = 'petal';
+      el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      const dur = 7 + Math.random() * 8;
+      el.style.animationDuration = dur + 's';
+      el.style.animationDelay    = Math.random() * 4 + 's';
+      el.style.fontSize = (1 + Math.random() * 0.8) + 'rem';
+      petalsBg.appendChild(el);
+      setTimeout(() => el.remove(), (dur + 4) * 1000);
+    }
+    // Seed initial petals
+    for (let i = 0; i < 14; i++) setTimeout(spawnPetal, i * 500);
+    setInterval(spawnPetal, 900);
+
+    /* ──────────────────────────────────────────
+       Confetti burst on open
+    ────────────────────────────────────────── */
+    const CONF_COLORS = ['#FFB6D0','#F4A4C0','#D9648B','#FFD6E7','#FF8FAB','#fff'];
+
+    function burst() {
+      const container = document.getElementById('confetti');
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement('div');
+        c.className = 'conf';
+        c.style.left   = (20 + Math.random() * 60) + 'vw';
+        c.style.top    = (10 + Math.random() * 30) + 'vh';
+        c.style.background = CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)];
+        c.style.animationDelay    = Math.random() * 0.5 + 's';
+        c.style.animationDuration = (1.2 + Math.random() * 1) + 's';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.width  = (6 + Math.random() * 8) + 'px';
+        c.style.height = c.style.width;
+        container.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+      }
+    }
+
+    /* ──────────────────────────────────────────
+       Open envelope
+    ────────────────────────────────────────── */
+    let opened = false;
+
+    function openEnvelope() {
+      if (opened) return;
+      opened = true;
+
+      const env  = document.getElementById('envelope');
+      const hint = document.getElementById('hint');
+
+      env.classList.add('opened');
+      hint.classList.add('hidden');
+      burst();
+    }
+  </script>
+</body>
+</html>
